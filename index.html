@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>id8 — Discover What You Should Build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Editorial+New:ital,wght@0,300;0,400;1,300;1,400&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<!-- Fallback to available fonts -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap');
+
+  :root {
+    --black: #080808;
+    --off-black: #0d0d0d;
+    --surface: #111111;
+    --surface-2: #181818;
+    --border: rgba(255,255,255,0.07);
+    --border-light: rgba(255,255,255,0.12);
+    --white: #FAFAFA;
+    --white-dim: rgba(250,250,250,0.6);
+    --white-dimmer: rgba(250,250,250,0.35);
+    --accent: #E8FF47;
+    --accent-dim: rgba(232,255,71,0.15);
+    --accent-dimmer: rgba(232,255,71,0.07);
+    --red: #FF4545;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.87, 0, 0.13, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s var(--ease-out), height 0.2s var(--ease-out), opacity 0.2s;
+    mix-blend-mode: difference;
+  }
+
+  .cursor-ring {
+    position: fixed;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(232,255,71,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.12s var(--ease-out), width 0.3s var(--ease-out), height 0.3s var(--ease-out), opacity 0.3s;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 24px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.4s, background 0.4s;
+  }
+
+  nav.scrolled {
+    background: rgba(8,8,8,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--font-sans);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    text-decoration: none;
+  }
+
+  .nav-logo span {
+    color: var(--accent);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--white); }
+
+  .nav-cta {
+    background: var(--accent);
+    color: var(--black) !important;
+    padding: 10px 22px;
+    border-radius: 2px;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    transition: background 0.2s, transform 0.2s !important;
+  }
+
+  .nav-cta:hover {
+    background: #d4e83e !important;
+    transform: translateY(-1px);
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 160px 48px 100px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 40%, black 30%, transparent 80%);
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: 900px;
+    background: radial-gradient(ellipse at center, rgba(232,255,71,0.06) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s var(--ease-out) forwards;
+  }
+
+  .hero-tag::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .hero-headline {
+    font-family: var(--font-display);
+    font-size: clamp(62px, 8vw, 120px);
+    font-weight: 700;
+    line-height: 0.96;
+    letter-spacing: -0.03em;
+    max-width: 900px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 1s 0.35s var(--ease-out) forwards;
+  }
+
+  .hero-headline em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-family: var(--font-sans);
+    font-size: clamp(17px, 2vw, 21px);
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--white-dim);
+    max-width: 560px;
+    margin-bottom: 52px;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s var(--ease-out) forwards;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    opacity: 0;
+    animation: fadeUp 1s 0.65s var(--ease-out) forwards;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: var(--black);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 18px 36px;
+    border: none;
+    border-radius: 2px;
+    cursor: none;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+
+  .btn-primary:hover::after { transform: translateX(100%); }
+
+  .btn-primary:hover {
+    background: #d4e83e;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(232,255,71,0.25);
+  }
+
+  .btn-arrow {
+    display: inline-block;
+    transition: transform 0.2s;
+  }
+
+  .btn-primary:hover .btn-arrow { transform: translateX(4px); }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--white-dim);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 2px;
+    transition: color 0.2s, border-color 0.2s;
+    cursor: none;
+  }
+
+  .btn-ghost:hover { color: var(--white); border-color: var(--white-dim); }
+
+  .hero-stats {
+    position: absolute;
+    bottom: 60px;
+    right: 48px;
+    display: flex;
+    gap: 48px;
+    opacity: 0;
+    animation: fadeUp 1s 0.8s var(--ease-out) forwards;
+  }
+
+  .hero-stat {
+    text-align: right;
+  }
+
+  .hero-stat-num {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .hero-stat-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--white-dimmer);
+  }
+
+  .hero-scroll-hint {
+    position: absolute;
+    bottom: 60px;
+    left: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--white-dimmer);
+    opacity: 0;
+    animation: fadeUp 1s 1s var(--ease-out) forwards;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--white-dimmer), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  /* ─── PROBLEM STRIP ─── */
+  .problem-strip {
+    padding: 28px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 28s linear infinite;
+    white-space: nowrap;
+  }
+
+  .marquee-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+    padding: 0 40px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--white-dimmer);
+  }
+
+  .marquee-dot {
+    width: 3px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ─── SECTIONS SHARED ─── */
+  section {
+    padding: 120px 48px;
+    position: relative;
+  }
+
+  .section-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-tag::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .section-headline {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 4.5vw, 64px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    margin-bottom: 24px;
+  }
+
+  .section-headline em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  /* ─── INSIGHT SECTION ─── */
+  .insight-section {
+    background: var(--off-black);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .insight-left {
+    position: relative;
+  }
+
+  .insight-quote {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3.5vw, 48px);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.25;
+    color: var(--white);
+    letter-spacing: -0.02em;
+    margin-bottom: 32px;
+  }
+
+  .insight-quote strong {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-dimmer);
+    padding: 0 4px;
+    border-radius: 2px;
+  }
+
+  .insight-body {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--white-dim);
+    max-width: 480px;
+  }
+
+  .insight-right {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, background 0.3s;
+    cursor: none;
+  }
+
+  .insight-card:hover {
+    border-color: var(--border-light);
+    background: var(--surface-2);
+  }
+
+  .insight-card.active {
+    border-color: rgba(232,255,71,0.3);
+    background: var(--accent-dimmer);
+  }
+
+  .insight-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.3s var(--ease-out);
+    transform-origin: bottom;
+  }
+
+  .insight-card:hover::before,
+  .insight-card.active::before {
+    transform: scaleY(1);
+  }
+
+  .insight-card-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--white-dimmer);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .insight-card-title {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .insight-card-body {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--white-dim);
+  }
+
+  /* ─── HOW IT WORKS ─── */
+  .how-section {
+    background: var(--black);
+  }
+
+  .how-header {
+    max-width: 600px;
+    margin-bottom: 80px;
+  }
+
+  .how-sub {
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--white-dim);
+    margin-top: 16px;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .step-card {
+    background: var(--black);
+    padding: 52px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .step-card:hover {
+    background: var(--surface);
+  }
+
+  .step-glow {
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(ellipse, var(--accent-dim) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .step-card:hover .step-glow { opacity: 1; }
+
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 64px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.04);
+    line-height: 1;
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    transition: color 0.3s;
+  }
+
+  .step-card:hover .step-num {
+    color: rgba(232,255,71,0.08);
+  }
+
+  .step-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--accent-dimmer);
+    border: 1px solid rgba(232,255,71,0.2);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 28px;
+    font-size: 20px;
+  }
+
+  .step-title {
+    font-family: var(--font-sans);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .step-body {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--white-dim);
+  }
+
+  .step-connector {
+    display: none;
+  }
+
+  /* ─── DIFFERENTIATOR ─── */
+  .diff-section {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .diff-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .diff-left .section-headline {
+    margin-bottom: 20px;
+  }
+
+  .diff-body {
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--white-dim);
+    margin-bottom: 40px;
+  }
+
+  .diff-callout {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--black);
+    border: 1px solid var(--border-light);
+    border-left: 3px solid var(--accent);
+    padding: 20px 24px;
+    border-radius: 0 2px 2px 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--white-dim);
+    font-style: italic;
+  }
+
+  .diff-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    margin-bottom: 1px;
+  }
+
+  .compare-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--white-dimmer);
+    padding: 10px 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  .compare-cell {
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.5;
+    transition: border-color 0.2s;
+  }
+
+  .compare-cell.bad {
+    color: rgba(255,255,255,0.3);
+    background: var(--black);
+    text-decoration: line-through;
+    text-decoration-color: rgba(255,69,69,0.4);
+  }
+
+  .compare-cell.good {
+    color: var(--white);
+    background: var(--accent-dimmer);
+    border-color: rgba(232,255,71,0.15);
+    font-weight: 600;
+  }
+
+  .compare-cell.good::before {
+    content: '✓ ';
+    color: var(--accent);
+  }
+
+  /* ─── SOCIAL PROOF ─── */
+  .proof-section {
+    background: var(--black);
+  }
+
+  .proof-header {
+    text-align: center;
+    margin-bottom: 72px;
+  }
+
+  .proof-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 72px;
+  }
+
+  .proof-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 36px;
+    border-radius: 2px;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: none;
+  }
+
+  .proof-card:hover {
+    border-color: var(--border-light);
+    transform: translateY(-4px);
+  }
+
+  .proof-quote {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.55;
+    color: var(--white);
+    margin-bottom: 28px;
+  }
+
+  .proof-quote::before {
+    content: '"';
+    font-size: 48px;
+    line-height: 0;
+    vertical-align: -18px;
+    color: var(--accent);
+    font-family: var(--font-display);
+    margin-right: 2px;
+  }
+
+  .proof-person {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .proof-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .proof-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.2;
+  }
+
+  .proof-title {
+    font-size: 12px;
+    color: var(--white-dimmer);
+    font-family: var(--font-mono);
+    margin-top: 2px;
+  }
+
+  /* ─── WHO IT'S FOR ─── */
+  .for-section {
+    background: var(--off-black);
+    overflow: hidden;
+  }
+
+  .for-header {
+    margin-bottom: 64px;
+    max-width: 600px;
+  }
+
+  .for-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .for-card {
+    background: var(--off-black);
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    transition: background 0.3s;
+  }
+
+  .for-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--accent), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .for-card:hover {
+    background: var(--surface);
+  }
+
+  .for-card:hover::after {
+    transform: scaleX(1);
+  }
+
+  .for-emoji {
+    font-size: 28px;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .for-role {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .for-desc {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--white-dim);
+  }
+
+  /* ─── FINAL CTA ─── */
+  .cta-section {
+    background: var(--black);
+    text-align: center;
+    padding: 160px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-bg-glow {
+    position: absolute;
+    bottom: -40%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(ellipse, rgba(232,255,71,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .cta-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .cta-eyebrow::before,
+  .cta-eyebrow::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  .cta-headline {
+    font-family: var(--font-display);
+    font-size: clamp(48px, 6.5vw, 96px);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    margin-bottom: 28px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-headline em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .cta-sub {
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--white-dim);
+    max-width: 480px;
+    margin: 0 auto 52px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-fine-print {
+    margin-top: 24px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--white-dimmer);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 40px 48px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--black);
+  }
+
+  .footer-logo {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    text-decoration: none;
+  }
+
+  .footer-logo span { color: var(--accent); }
+
+  .footer-right {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--white-dimmer);
+    display: flex;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .footer-right a {
+    color: var(--white-dimmer);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transition: color 0.2s;
+  }
+
+  .footer-right a:hover { color: var(--white-dim); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* Animated number counter */
+  .count-up { display: inline-block; }
+
+  /* ─── BLINK CURSOR ─── */
+  .blink {
+    animation: blink 1.2s step-end infinite;
+    color: var(--accent);
+    font-weight: 300;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 140px 24px 100px; }
+    section { padding: 80px 24px; }
+    .insight-section { grid-template-columns: 1fr; gap: 48px; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .diff-inner { grid-template-columns: 1fr; gap: 48px; }
+    .proof-grid { grid-template-columns: 1fr; }
+    .for-grid { grid-template-columns: 1fr 1fr; }
+    .hero-stats { display: none; }
+    footer { flex-direction: column; gap: 20px; text-align: center; }
+    .cta-section { padding: 100px 24px; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .for-grid { grid-template-columns: 1fr; }
+    .hero-actions { flex-direction: column; align-items: flex-start; }
+    .cta-actions { flex-direction: column; align-items: center; }
+    .compare-row { grid-template-columns: 1fr; }
+    .compare-label { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">id<span>8</span></a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#why">Why id8</a></li>
+    <li><a href="#for">For you</a></li>
+    <li><a href="#start" class="nav-cta">Find Your Idea</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 1: HERO
+═══════════════════════════════════════════ -->
+<section class="hero" id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-tag">AI-powered founder ideation</div>
+
+  <h1 class="hero-headline">
+    Discover what<br><em>you</em> should build.
+  </h1>
+
+  <p class="hero-sub">
+    Most founders start with the idea. The ones who win start with themselves.
+    id8 uses your strengths, experience, and lived perspective to surface the
+    company only you could build.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#start" class="btn-primary">
+      Find Your Idea <span class="btn-arrow">→</span>
+    </a>
+    <a href="#how" class="btn-ghost">See how it works</a>
+  </div>
+
+  <div class="hero-scroll-hint">
+    <div class="scroll-line"></div>
+    Scroll to explore
+  </div>
+
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num"><span class="count-up" data-target="2400">0</span>+</div>
+      <div class="hero-stat-label">Ideas generated</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num"><span class="count-up" data-target="94">0</span>%</div>
+      <div class="hero-stat-label">Found their direction</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num"><span class="count-up" data-target="12">0</span>min</div>
+      <div class="hero-stat-label">Average session</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     MARQUEE STRIP
+═══════════════════════════════════════════ -->
+<div class="problem-strip">
+  <div class="marquee-track">
+    <span class="marquee-item"><span class="marquee-dot"></span> Built for who you are</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Not another idea list</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Your edge, made visible</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Stop guessing. Start knowing</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Ideas that fit your life</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> The right idea changes everything</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Built for who you are</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Not another idea list</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Your edge, made visible</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Stop guessing. Start knowing</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Ideas that fit your life</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> The right idea changes everything</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 2: THE REAL PROBLEM
+═══════════════════════════════════════════ -->
+<section class="insight-section" id="insight">
+  <div class="insight-left reveal">
+    <div class="section-tag">The real problem</div>
+    <div class="insight-quote">
+      Most founders don't fail because they executed badly.<br>
+      They fail because they chose <strong>the wrong idea</strong>.
+    </div>
+    <p class="insight-body">
+      Generic idea generators give everyone the same list. Advisors guess.
+      Trends lie. id8 takes a different position: the best idea for you
+      already exists at the intersection of what you know, what you've lived,
+      and what you uniquely see. You just need a system to find it.
+    </p>
+  </div>
+
+  <div class="insight-right">
+    <div class="insight-card active reveal reveal-delay-1">
+      <div class="insight-card-num">01 / The trap</div>
+      <div class="insight-card-title">Chasing trends over fit</div>
+      <div class="insight-card-body">Building what's hot, not what's yours. Trend-chasing founders compete on crowded terrain without a real edge.</div>
+    </div>
+    <div class="insight-card reveal reveal-delay-2">
+      <div class="insight-card-num">02 / The lie</div>
+      <div class="insight-card-title">Generic idea lists don't work</div>
+      <div class="insight-card-body">Idea generators surface the same 50 ideas for everyone. None of them account for who you are or what you've earned through experience.</div>
+    </div>
+    <div class="insight-card reveal reveal-delay-3">
+      <div class="insight-card-num">03 / The truth</div>
+      <div class="insight-card-title">Your best idea is already in you</div>
+      <div class="insight-card-body">Every hard-won insight, career scar, and niche obsession is signal. The founder who wins builds from their unfair advantage — not from a list.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 3: HOW IT WORKS
+═══════════════════════════════════════════ -->
+<section class="how-section" id="how">
+  <div class="how-header reveal">
+    <div class="section-tag">How it works</div>
+    <h2 class="section-headline">Three steps from<br><em>you</em> to your idea.</h2>
+    <p class="how-sub">id8 doesn't generate ideas at random. It surfaces them deliberately — using you as the source of truth.</p>
+  </div>
+
+  <div class="steps-grid">
+    <div class="step-card reveal reveal-delay-1">
+      <div class="step-glow"></div>
+      <div class="step-num">01</div>
+      <div class="step-icon">🧠</div>
+      <div class="step-title">Tell us who you are</div>
+      <p class="step-body">
+        We go deep on your experience, background, domain expertise, values, constraints, and what problems genuinely frustrate you. Not a quick form — a real conversation.
+      </p>
+    </div>
+
+    <div class="step-card reveal reveal-delay-2">
+      <div class="step-glow"></div>
+      <div class="step-num">02</div>
+      <div class="step-icon">⚡</div>
+      <div class="step-title">id8 finds your edge</div>
+      <p class="step-body">
+        Our AI model identifies patterns in your profile that signal founder-market fit: your unique insight, unfair advantages, and the problems only someone like you could solve.
+      </p>
+    </div>
+
+    <div class="step-card reveal reveal-delay-3">
+      <div class="step-glow"></div>
+      <div class="step-num">03</div>
+      <div class="step-icon">🎯</div>
+      <div class="step-title">Receive your idea brief</div>
+      <p class="step-body">
+        You get a tailored set of ideas — each one anchored to your specific profile, with a rationale for why it fits you. Not a list. A starting point built to last.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 4: WHY ID8
+═══════════════════════════════════════════ -->
+<section class="diff-section" id="why">
+  <div class="diff-inner">
+    <div class="diff-left">
+      <div class="section-tag reveal">Why id8</div>
+      <h2 class="section-headline reveal">Built different.<br><em>On purpose.</em></h2>
+      <p class="diff-body reveal">
+        The world doesn't need another idea generator. It needs a system that respects
+        the complexity of a real founder — their scars, their knowledge, their way of seeing
+        the world. id8 is that system.
+      </p>
+      <div class="diff-callout reveal">
+        "The next great company will be built by someone who had the right idea and the unfair
+        advantage to see it through. id8 helps you find both."
+      </div>
+    </div>
+
+    <div class="diff-right reveal reveal-delay-2">
+      <div class="compare-row">
+        <div class="compare-label">Generic tools</div>
+        <div class="compare-label">id8</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell bad">Same ideas for everyone</div>
+        <div class="compare-cell good">Built from your profile</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell bad">Trend-chasing lists</div>
+        <div class="compare-cell good">Founder-market fit first</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell bad">No context on why</div>
+        <div class="compare-cell good">Rationale for every idea</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell bad">Copy-paste from the internet</div>
+        <div class="compare-cell good">Synthesized from your story</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell bad">Ignores your constraints</div>
+        <div class="compare-cell good">Accounts for your life</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell bad">One session, forgotten</div>
+        <div class="compare-cell good">Evolves as you do</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 5: SOCIAL PROOF
+═══════════════════════════════════════════ -->
+<section class="proof-section" id="proof">
+  <div class="proof-header reveal">
+    <div class="section-tag" style="justify-content: center;">Early founders</div>
+    <h2 class="section-headline" style="text-align:center;">Built on real stories.</h2>
+  </div>
+
+  <div class="proof-grid">
+    <div class="proof-card reveal reveal-delay-1">
+      <div class="proof-quote">
+        I spent six months talking to every advisor I could find. id8 surfaced the idea in 14 minutes — and it was the one I'd been circling the whole time.
+      </div>
+      <div class="proof-person">
+        <div class="proof-avatar">👩‍💻</div>
+        <div>
+          <div class="proof-name">Sarah K.</div>
+          <div class="proof-title">Ex-PM → First-time founder</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="proof-card reveal reveal-delay-2">
+      <div class="proof-quote">
+        I kept looking at ideas that had nothing to do with who I am. id8 helped me see that my unfair advantage was right in front of me the whole time.
+      </div>
+      <div class="proof-person">
+        <div class="proof-avatar">👨‍🔧</div>
+        <div>
+          <div class="proof-name">Marcus T.</div>
+          <div class="proof-title">Ops leader → B2B founder</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="proof-card reveal reveal-delay-3">
+      <div class="proof-quote">
+        Every other tool gave me the same startup ideas I'd already dismissed. id8 gave me something that actually matched where I'd been and what I knew.
+      </div>
+      <div class="proof-person">
+        <div class="proof-avatar">🧑‍🎨</div>
+        <div>
+          <div class="proof-name">Priya R.</div>
+          <div class="proof-title">Career switcher → SaaS founder</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 6: WHO IT'S FOR
+═══════════════════════════════════════════ -->
+<section class="for-section" id="for">
+  <div class="for-header reveal">
+    <div class="section-tag">Who it's for</div>
+    <h2 class="section-headline">Made for people<br>ready to <em>build.</em></h2>
+  </div>
+
+  <div class="for-grid">
+    <div class="for-card reveal reveal-delay-1">
+      <span class="for-emoji">🧭</span>
+      <div class="for-role">Aspiring Founders</div>
+      <div class="for-desc">You know you want to build something. You just haven't found the right thing yet. id8 gives your ambition a direction.</div>
+    </div>
+    <div class="for-card reveal reveal-delay-2">
+      <span class="for-emoji">🚀</span>
+      <div class="for-role">First-Time Founders</div>
+      <div class="for-desc">You're between ideas or validating direction. id8 helps you pressure-test fit before you commit years of your life.</div>
+    </div>
+    <div class="for-card reveal reveal-delay-3">
+      <span class="for-emoji">🔄</span>
+      <div class="for-role">Career Switchers</div>
+      <div class="for-desc">You're leaving something behind and building toward something new. id8 translates your past into your next chapter.</div>
+    </div>
+    <div class="for-card reveal reveal-delay-4">
+      <span class="for-emoji">⚙️</span>
+      <div class="for-role">Entrepreneurial Operators</div>
+      <div class="for-desc">You've been inside great companies. Now it's your turn. id8 helps you find the problem only an insider like you could solve.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     FINAL CTA SECTION
+═══════════════════════════════════════════ -->
+<section class="cta-section" id="start">
+  <div class="cta-bg-glow"></div>
+
+  <div class="cta-eyebrow reveal">The next company starts here</div>
+
+  <h2 class="cta-headline reveal">
+    Your idea is<br>waiting to<br>be <em>found.</em>
+  </h2>
+
+  <p class="cta-sub reveal reveal-delay-1">
+    Stop building the wrong thing. Start with who you are.
+    It takes 12 minutes. It could change everything.
+  </p>
+
+  <div class="cta-actions reveal reveal-delay-2">
+    <a href="#" class="btn-primary" style="font-size:17px; padding: 22px 48px;">
+      Find Your Idea <span class="btn-arrow">→</span>
+    </a>
+  </div>
+
+  <div class="cta-fine-print reveal reveal-delay-3">
+    Free to start · No credit card · Built in 12 minutes
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">id<span>8</span></a>
+  <div class="footer-right">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <span>© 2025 id8</span>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0;
+  let ringX = 0, ringY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top = mouseY + 'px';
+  });
+
+  function animateRing() {
+    ringX += (mouseX - ringX) * 0.12;
+    ringY += (mouseY - ringY) * 0.12;
+    cursorRing.style.left = ringX + 'px';
+    cursorRing.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '16px';
+      cursor.style.height = '16px';
+      cursorRing.style.width = '52px';
+      cursorRing.style.height = '52px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '10px';
+      cursor.style.height = '10px';
+      cursorRing.style.width = '38px';
+      cursorRing.style.height = '38px';
+    });
+  });
+
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  // Count-up animation
+  function animateCount(el, target, duration = 1800) {
+    let start = 0;
+    const step = (timestamp) => {
+      if (!start) start = timestamp;
+      const progress = Math.min((timestamp - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.floor(eased * target);
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const target = parseInt(entry.target.dataset.target);
+        animateCount(entry.target, target);
+        counterObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('.count-up').forEach(el => counterObserver.observe(el));
+
+  // Insight card hover activation
+  const insightCards = document.querySelectorAll('.insight-card');
+  insightCards.forEach(card => {
+    card.addEventListener('mouseenter', () => {
+      insightCards.forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+    });
+  });
+
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
